@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌵 Desert Oracle 🔮</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a0a2e 0%, #0f0519 50%, #2d1b4e 100%);
+            color: #f4e4c1;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated starfield background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(20, 10, 30, 0.85);
+            border: 3px solid #d4a574;
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 0 40px rgba(212, 165, 116, 0.3),
+                        inset 0 0 30px rgba(212, 165, 116, 0.1);
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            color: #d4a574;
+            font-style: italic;
+        }
+
+        .oracle-circle {
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+            background: radial-gradient(circle, #2d1b4e 0%, #1a0a2e 70%);
+            border: 4px solid #d4a574;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            box-shadow: 0 0 30px rgba(212, 165, 116, 0.4),
+                        inset 0 0 30px rgba(255, 215, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .oracle-circle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(212, 165, 116, 0.6);
+        }
+
+        .oracle-circle.active {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .question-area {
+            margin: 30px 0;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 15px;
+            background: rgba(20, 10, 30, 0.6);
+            border: 2px solid #d4a574;
+            border-radius: 10px;
+            color: #f4e4c1;
+            font-family: 'Georgia', serif;
+            font-size: 1em;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        textarea::placeholder {
+            color: #8b7355;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #d4a574 0%, #b8936a 100%);
+            border: none;
+            border-radius: 10px;
+            color: #1a0a2e;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 15px rgba(212, 165, 116, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 165, 116, 0.5);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .fortune-box {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(255, 215, 0, 0.05);
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            min-height: 150px;
+            display: none;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .fortune-box.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fortune-text {
+            font-size: 1.2em;
+            line-height: 1.6;
+            text-align: center;
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+
+        .fortune-interpretation {
+            font-size: 0.95em;
+            line-height: 1.5;
+            color: #d4a574;
+            font-style: italic;
+            border-top: 1px solid rgba(212, 165, 116, 0.3);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.85em;
+            color: #8b7355;
+            font-style: italic;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .oracle-circle {
+                width: 150px;
+                height: 150px;
+                font-size: 3em;
+            }
+
+            .container {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+
+    <div class="container">
+        <h1>🌵 Desert Oracle 🔮</h1>
+        <p class="subtitle">Seek wisdom beneath the desert stars</p>
+
+        <div class="oracle-circle" id="oracle">
+            🔮
+        </div>
+
+        <div class="question-area">
+            <textarea id="question" placeholder="Whisper your question to the desert winds..."></textarea>
+        </div>
+
+        <button id="consultBtn">Consult the Oracle</button>
+
+        <div class="fortune-box" id="fortuneBox">
+            <div class="fortune-text" id="fortuneText"></div>
+            <div class="fortune-interpretation" id="interpretation"></div>
+        </div>
+
+        <div class="footer">
+            The desert remembers all • The stars know your path
+        </div>
+    </div>
+
+    <script>
+        // Fortune database with desert/Palm Springs vibes
+        const fortunes = [
+            {
+                fortune: "The cactus blooms only when ready, not when rushed.",
+                interpretation: "Patience is your ally. What you seek will arrive in its own perfect time. Trust the process."
+            },
+            {
+                fortune: "A roadrunner doesn't look back, and neither should you.",
+                interpretation: "Leave the past in the dust. Your path forward holds more promise than your regrets."
+            },
+            {
+                fortune: "The desert teaches: sometimes abundance looks like emptiness.",
+                interpretation: "What appears lacking may actually be spaciousness. Simplify to clarify."
+            },
+            {
+                fortune: "Poolside wisdom: The ripples you create travel farther than you know.",
+                interpretation: "Your actions have unseen consequences. Choose kindness—it echoes."
+            },
+            {
+                fortune: "Like a vintage sign, your best work glows brightest at night.",
+                interpretation: "Your creative powers intensify in quiet moments. Make time for solitude."
+            },
+            {
+                fortune: "The heat reveals who has water and who pretends.",
+                interpretation: "Pressure exposes truth. Pay attention to who remains authentic when stakes are high."
+            },
+            {
+                fortune: "Palm fronds bend but do not break. Be flexible.",
+                interpretation: "Rigidity leads to fracture. Adapt to changing winds while staying rooted."
+            },
+            {
+                fortune: "A mirage teaches: not everything that shimmers is real.",
+                interpretation: "Question what appears too perfect. Authenticity often looks ordinary."
+            },
+            {
+                fortune: "The canyon remembers every echo. Speak with intention.",
+                interpretation: "Words outlast their moment. Communicate clearly, honestly, and with care."
+            },
+            {
+                fortune: "Desert storms are fierce but brief. This too shall pass.",
+                interpretation: "Current turbulence is temporary. Weather the intensity; clarity follows."
+            },
+            {
+                fortune: "Lizards know: sometimes the best move is to stay completely still.",
+                interpretation: "Action isn't always the answer. Strategic patience can be powerful."
+            },
+            {
+                fortune: "The night sky holds infinite possibilities within its darkness.",
+                interpretation: "Don't fear uncertainty. Unlimited potential lives in the unknown."
+            },
+            {
+                fortune: "Mid-century modern teaches: form follows function, always.",
+                interpretation: "Strip away the unnecessary. What truly serves your purpose?"
+            },
+            {
+                fortune: "The hottest days make the coolest cocktails taste better.",
+                interpretation: "Difficulty amplifies appreciation. Your struggles will deepen your joy."
+            },
+            {
+                fortune: "Joshua trees grow twisted, yet they stand for centuries.",
+                interpretation: "Your unconventional path is your strength. Embrace what makes you different."
+            },
+            {
+                fortune: "Coyotes hunt at dusk and dawn—the edges hold power.",
+                interpretation: "The spaces between—transitions, thresholds—are where magic happens."
+            },
+            {
+                fortune: "A vintage neon sign: authenticity never goes out of style.",
+                interpretation: "Be genuinely you. Trends fade; true character endures."
+            },
+            {
+                fortune: "The mountains change color with the light. Perspective shifts everything.",
+                interpretation: "How you frame the situation alters its reality. Choose your viewpoint wisely."
+            },
+            {
+                fortune: "Desert wildflowers teach: beauty thrives where least expected.",
+                interpretation: "Don't write off barren-looking situations. Potential hides in unlikely places."
+            },
+            {
+                fortune: "Pool floats drift where they're meant to go. Release control.",
+                interpretation: "Fighting the current exhausts you. Allow natural flow to guide you."
+            },
+            {
+                fortune: "The sun will rise tomorrow, indifferent to your worries.",
+                interpretation: "Nature continues regardless. Find perspective in larger rhythms."
+            },
+            {
+                fortune: "Rock formations took millennia. Your masterpiece needs time too.",
+                interpretation: "Don't rush your evolution. Meaningful transformation happens gradually."
+            },
+            {
+                fortune: "Cicadas emerge exactly when they're supposed to. Trust your timing.",
+                interpretation: "You are not behind. You are precisely where you need to be."
+            },
+            {
+                fortune: "The oasis exists because water finds a way.",
+                interpretation: "Resources appear when needed. Solutions flow to prepared minds."
+            },
+            {
+                fortune: "Retro diners serve the same thing, perfectly, every time. Know your signature move.",
+                interpretation: "Master your core strengths. Consistency builds reputation."
+            },
+            {
+                fortune: "Saguaros start small but aim high. Begin anyway.",
+                interpretation: "All great things start humble. Take the first step despite feeling small."
+            },
+            {
+                fortune: "The desert fox listens more than it speaks. Wisdom is often quiet.",
+                interpretation: "Listen deeply. The answers you seek live in what others reveal."
+            },
+            {
+                fortune: "Moonlight shows you a different desert entirely. Change your hours.",
+                interpretation: "Alter your routine to gain new insights. Different rhythms yield different results."
+            },
+            {
+                fortune: "Wind chimes only sing when touched by the breeze. Allow life to move you.",
+                interpretation: "Openness to experience creates beauty. Don't resist what comes."
+            },
+            {
+                fortune: "The roadrunner knows every shortcut because it explores constantly.",
+                interpretation: "Curiosity reveals opportunities. Stay alert to unexpected paths."
+            }
+        ];
+
+        // Create starfield
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = Math.random() * 3 + 'px';
+                star.style.height = star.style.width;
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Get fortune
+        function getFortune() {
+            const question = document.getElementById('question').value.trim();
+
+            if (!question) {
+                alert('The Oracle requires a question to guide you...');
+                return;
+            }
+
+            // Animate oracle circle
+            const oracle = document.getElementById('oracle');
+            oracle.classList.add('active');
+
+            // Disable button
+            const btn = document.getElementById('consultBtn');
+            btn.disabled = true;
+            btn.textContent = 'The Oracle Contemplates...';
+
+            // Change oracle emoji during consultation
+            const oracleEmojis = ['🌙', '⭐', '✨', '🔮', '🌟'];
+            let emojiIndex = 0;
+            const emojiInterval = setInterval(() => {
+                oracle.textContent = oracleEmojis[emojiIndex];
+                emojiIndex = (emojiIndex + 1) % oracleEmojis.length;
+            }, 200);
+
+            // Reveal fortune after delay
+            setTimeout(() => {
+                clearInterval(emojiInterval);
+                oracle.textContent = '🔮';
+                oracle.classList.remove('active');
+
+                // Get random fortune
+                const randomFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
+
+                // Display fortune
+                document.getElementById('fortuneText').textContent = `"${randomFortune.fortune}"`;
+                document.getElementById('interpretation').textContent = randomFortune.interpretation;
+                document.getElementById('fortuneBox').classList.add('show');
+
+                // Re-enable button
+                btn.disabled = false;
+                btn.textContent = 'Consult Again';
+            }, 2500);
+        }
+
+        // Event listeners
+        document.getElementById('consultBtn').addEventListener('click', getFortune);
+        document.getElementById('oracle').addEventListener('click', () => {
+            document.getElementById('question').focus();
+        });
+
+        // Allow Enter key to submit (with Shift+Enter for new line)
+        document.getElementById('question').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                getFortune();
+            }
+        });
+
+        // Initialize
+        createStars();
+    </script>
+</body>
+</html>
